@@ -51,6 +51,11 @@ class GeometricArtCreator {
         this.saveBtn = document.getElementById('saveImage');
         this.viewModeDiv = document.getElementById('viewMode');
         this.modeInfo = document.getElementById('modeInfo');
+        this.randomMode = document.getElementById('randomMode');
+        
+        // ランダムモード用の配列
+        this.patterns = ['spiral', 'mandala', 'waves', 'fractal', 'constellation'];
+        this.colorSchemes = ['rainbow', 'ocean', 'sunset', 'forest', 'monochrome'];
         
         this.brushSize.addEventListener('input', (e) => {
             this.brushSizeValue.textContent = e.target.value;
@@ -63,6 +68,10 @@ class GeometricArtCreator {
         this.modeToggle.addEventListener('click', () => this.toggleMode());
         this.clearBtn.addEventListener('click', () => this.clearCanvas());
         this.saveBtn.addEventListener('click', () => this.saveImage());
+        
+        this.randomMode.addEventListener('change', (e) => {
+            this.toggleRandomMode(e.target.checked);
+        });
     }
     
     setupEventListeners() {
@@ -94,6 +103,11 @@ class GeometricArtCreator {
     
     startDrawing(e) {
         if (this.isViewMode) return;
+        
+        // ランダムモードの場合、クリックごとにパターンとカラーを変更
+        if (this.randomMode.checked) {
+            this.randomizeSettings();
+        }
         
         this.isDrawing = true;
         [this.lastX, this.lastY] = [e.offsetX, e.offsetY];
@@ -338,11 +352,14 @@ class GeometricArtCreator {
         this.isViewMode = !this.isViewMode;
         
         if (this.isViewMode) {
-            // 鑑賞モードに入る前に、現在の絵を新しく保存
-            this.savedCanvas = document.createElement('canvas');
+            // 鑑賞モードに入る前に、現在の絵を保存（既に保存済みの場合は更新）
+            if (!this.savedCanvas) {
+                this.savedCanvas = document.createElement('canvas');
+            }
             this.savedCanvas.width = this.canvas.width;
             this.savedCanvas.height = this.canvas.height;
             const savedCtx = this.savedCanvas.getContext('2d');
+            savedCtx.clearRect(0, 0, this.savedCanvas.width, this.savedCanvas.height);
             savedCtx.drawImage(this.canvas, 0, 0);
             
             this.modeToggle.textContent = '作成モードへ';
@@ -356,6 +373,7 @@ class GeometricArtCreator {
             this.brushSize.disabled = true;
             this.symmetry.disabled = true;
             this.clearBtn.disabled = true;
+            this.randomMode.disabled = true;
         } else {
             this.modeToggle.textContent = '鑑賞モードへ';
             this.viewModeDiv.classList.add('hidden');
@@ -368,6 +386,12 @@ class GeometricArtCreator {
             this.brushSize.disabled = false;
             this.symmetry.disabled = false;
             this.clearBtn.disabled = false;
+            this.randomMode.disabled = false;
+            
+            // ランダムモードの状態を確認して再適用
+            if (this.randomMode.checked) {
+                this.toggleRandomMode(true);
+            }
         }
     }
     
@@ -433,10 +457,12 @@ class GeometricArtCreator {
         if (this.savedCanvas) {
             this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
             this.ctx.drawImage(this.savedCanvas, 0, 0);
-            this.savedCanvas = null;
-            this.particleCanvas = null;
-            this.particleCtx = null;
+            // キャンバスは保持しておく（削除しない）
         }
+        
+        // パーティクルキャンバスのみクリア
+        this.particleCanvas = null;
+        this.particleCtx = null;
     }
     
     updateViewMode(x, y) {
@@ -457,6 +483,11 @@ class GeometricArtCreator {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.particles = [];
         this.hue = 0;
+        // 保存されたキャンバスもクリア
+        if (this.savedCanvas) {
+            const savedCtx = this.savedCanvas.getContext('2d');
+            savedCtx.clearRect(0, 0, this.savedCanvas.width, this.savedCanvas.height);
+        }
     }
     
     saveImage() {
@@ -464,6 +495,41 @@ class GeometricArtCreator {
         link.download = `geometric-art-${Date.now()}.png`;
         link.href = this.canvas.toDataURL();
         link.click();
+    }
+    
+    toggleRandomMode(enabled) {
+        // パターンとカラーの選択を無効化/有効化
+        const patternGroup = this.patternType.parentElement;
+        const colorGroup = this.colorScheme.parentElement;
+        
+        if (enabled) {
+            patternGroup.classList.add('disabled');
+            colorGroup.classList.add('disabled');
+            this.modeInfo.textContent = '作成モード: クリックごとにランダムなパターンで描画';
+        } else {
+            patternGroup.classList.remove('disabled');
+            colorGroup.classList.remove('disabled');
+            this.modeInfo.textContent = '作成モード: マウスをドラッグして描画';
+        }
+    }
+    
+    randomizeSettings() {
+        // ランダムにパターンを選択
+        const randomPattern = this.patterns[Math.floor(Math.random() * this.patterns.length)];
+        const randomColor = this.colorSchemes[Math.floor(Math.random() * this.colorSchemes.length)];
+        
+        // セレクトボックスの値を更新
+        this.patternType.value = randomPattern;
+        this.colorScheme.value = randomColor;
+        
+        // ブラシサイズと対称性もランダムに変更（オプション）
+        const randomBrushSize = Math.floor(Math.random() * 30) + 5; // 5-35
+        const randomSymmetry = Math.floor(Math.random() * 8) + 3; // 3-10
+        
+        this.brushSize.value = randomBrushSize;
+        this.brushSizeValue.textContent = randomBrushSize;
+        this.symmetry.value = randomSymmetry;
+        this.symmetryValue.textContent = randomSymmetry;
     }
 }
 
