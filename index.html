@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>インタラクティブアート - 幾何学模様ジェネレーター</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Geometric Art Creator</h1>
+            <p class="subtitle">マウスの動きで幾何学アートを創造</p>
+        </header>
+        
+        <div class="controls">
+            <div class="control-group">
+                <button id="modeToggle" class="btn btn-primary">鑑賞モードへ</button>
+                <button id="clearCanvas" class="btn">クリア</button>
+                <button id="saveImage" class="btn">画像を保存</button>
+            </div>
+            
+            <div class="control-group">
+                <label for="patternType">パターンタイプ:</label>
+                <select id="patternType">
+                    <option value="spiral">スパイラル</option>
+                    <option value="mandala">マンダラ</option>
+                    <option value="waves">波紋</option>
+                    <option value="fractal">フラクタル</option>
+                    <option value="constellation">星座</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="colorScheme">カラースキーム:</label>
+                <select id="colorScheme">
+                    <option value="rainbow">レインボー</option>
+                    <option value="ocean">オーシャン</option>
+                    <option value="sunset">サンセット</option>
+                    <option value="forest">フォレスト</option>
+                    <option value="monochrome">モノクローム</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="brushSize">ブラシサイズ:</label>
+                <input type="range" id="brushSize" min="1" max="50" value="10">
+                <span id="brushSizeValue">10</span>
+            </div>
+            
+            <div class="control-group">
+                <label for="symmetry">対称性:</label>
+                <input type="range" id="symmetry" min="1" max="12" value="6">
+                <span id="symmetryValue">6</span>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="artCanvas"></canvas>
+            <div id="viewMode" class="view-mode hidden">
+                <div class="view-overlay">
+                    <h2>鑑賞モード</h2>
+                    <p>マウスを動かすとアニメーションが変化します</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <p id="modeInfo">作成モード: マウスをドラッグして描画</p>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
